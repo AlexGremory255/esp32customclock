@@ -1,14 +1,13 @@
 {
-  "version": "1.0.31",
-  "build_time": "02/12/2026 21:07",
-  "notes": "Endurecimiento de seguridad, verificacion SHA-256 en OTA, correccion de race conditions dual-core y limpieza general",
-  "sha256": "21bb0f4dc1394a3b9e96a6b3dad35e24d4e7242987eb95787ebae21c16f47e5b",
-  "size": 1196384,
+  "version": "1.0.32",
+  "build_time": "02/12/2026 21:16",
+  "notes": "Correccion de error de sintaxis JS en Estudio Web y limpieza visual unslop-anything",
+  "sha256": "671e34737e894e0991ffca5754e4cccdd0b4c4b8d2e8d1f399ae88f3ca7c31ab",
+  "size": 1196368,
   "changelog": [
-    "Endurecimiento de seguridad: eliminacion de API key en el firmware publico y configuracion de clave OWM por reloj desde el Estudio Web.",
-    "Verificacion de integridad SHA-256 en actualizaciones Cloud OTA y proteccion contra XSS, CSRF por GET y CORS abierto.",
-    "Correccion de condiciones de carrera dual-core (Core 0/Core 1), escape JSON completo, soporte de ciudades largas y mejoras de estabilidad.",
-    "Limpieza de codigo muerto, actualizacion de documentacion (README.md + licencia MIT) y mejoras de accesibilidad en el portal Wi-Fi."
+    "Correccion de error de sintaxis JS en el Estudio Web (restaura respuesta completa en GitHub Pages y reloj local).",
+    "Limpieza visual unslop-anything en Estudio Web y portal Wi-Fi AP (halo de paleta dinamico en lugar de arcoiris generico, sin hover-scale ni sombras neon, foco visible y prefers-reduced-motion).",
+    "Endurecimiento de seguridad: API key aislada fuera del firmware publico, verificacion SHA-256 en Cloud OTA y proteccion contra XSS, CSRF por GET y CORS abierto."
   ],
   "url": "https://raw.githubusercontent.com/AlexGremory255/esp32customclock/main/firmware.bin"
 }
