@@ -561,7 +561,7 @@ body {
 }
 
 .theme-btn:hover {
-  transform: translateY(-1px);
+  background: var(--btn-hover);
 }
 
 .theme-btn:active {
@@ -596,7 +596,7 @@ body {
 }
 
 .device-pill:hover {
-  transform: translateY(-1px);
+  background: var(--btn-hover);
 }
 
 .device-label {
@@ -697,16 +697,11 @@ body {
   inset: -2px;
   z-index: 0;
   border-radius: calc(var(--radius-xl) + 2px);
-  background: conic-gradient(
-    from var(--rgb-angle),
-    #ff2a5f 0deg,
-    #ff9500 58deg,
-    #ffd60a 112deg,
-    #22c55e 170deg,
-    #06b6d4 226deg,
-    #2563eb 282deg,
-    #a855f7 328deg,
-    #ff2a5f 360deg
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--ambient-a) 42%, transparent) 0%,
+    color-mix(in oklab, var(--ambient-b) 24%, transparent) 52%,
+    transparent 78%
   );
   filter: blur(28px) saturate(130%);
   opacity: var(--bezel-glow-opacity);
@@ -732,17 +727,7 @@ body {
   z-index: 3;
   border-radius: inherit;
   padding: 2px;
-  background: conic-gradient(
-    from var(--rgb-angle),
-    #ff2a5f 0deg,
-    #ff9500 58deg,
-    #ffd60a 112deg,
-    #22c55e 170deg,
-    #06b6d4 226deg,
-    #2563eb 282deg,
-    #a855f7 328deg,
-    #ff2a5f 360deg
-  );
+  background: linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--ambient-a) 65%, var(--accent)));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -1238,12 +1223,7 @@ input[type="checkbox"][switch]:focus-visible {
 .opt-card[aria-pressed="true"],
 .swatch-card[aria-pressed="true"] {
   border-color: transparent;
-  box-shadow:
-    -6px -6px 18px -4px rgba(37, 99, 235, 0.18),
-    6px -6px 18px -4px rgba(255, 42, 95, 0.16),
-    6px 6px 18px -4px rgba(255, 214, 10, 0.12),
-    -6px 6px 18px -4px rgba(34, 197, 94, 0.15),
-    0 10px 24px -10px var(--drop);
+  box-shadow: 0 8px 20px -10px var(--drop);
 }
 
 /* Destello especular siguiendo el cursor en ::after (no colisiona con ::before RGB) */
@@ -2132,7 +2112,7 @@ dialog {
               <div class="sys-row">
                 <div>
                   <div class="sys-title">Firmware</div>
-                  <div class="sys-meta num" id="sys_fw_meta">v1.0.31</div>
+                  <div class="sys-meta num" id="sys_fw_meta">v1.0.32</div>
                 </div>
                 <button type="button" class="btn-glass glass-btn-base glint-target" onclick="requestClockOta()">Actualizar</button>
               </div>
@@ -2309,7 +2289,7 @@ var state = {
   simMode: 'live',
   bootSimStart: 0,
   connectedIp: initialIp,
-  fwVer: '1.0.31',
+  fwVer: '1.0.32',
   latestCloudVer: '',
   activeTab: 'layouts'
 };
@@ -4816,7 +4796,6 @@ requestAnimationFrame(animLoop);
 
 (function initUsbFlasher(){
   var slot = $('usb_flash_slot');
-  if(!slot) return;
   var dlgSlot = $('flash_dialog_slot');
   var canUseWebSerial = (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
   var manifestUrl = (location.hostname.indexOf('github.io') >= 0)
@@ -4824,16 +4803,6 @@ requestAnimationFrame(animLoop);
     : 'manifest.json';
 
   if(canUseWebSerial){
-    var sc = document.createElement('script');
-    sc.type = 'module';
-    sc.src = 'https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module';
-    document.head.appendChild(sc);
-    slot.innerHTML = '<esp-web-install-button manifest="manifest.json">' +
-      '<button slot="activate" type="button" class="btn-glass glass-btn-base glint-target">Flashear USB</button>' +
-      '<span slot="unsupported" class="sys-meta">Requiere Chrome o Edge</span>' +
-    '</esp-web-install-button>';
-  } else {
-    slot.innerHTML = '<a class="btn-glass glass-btn-base glint-target" href="https://alexgremory255.github.io/esp32customclock/#flash" target="_blank" rel="noopener">Abrir instalador</a>';
     if(!document.querySelector('script[data-ewt-flasher]')){
       var sc = document.createElement('script');
       sc.type = 'module';
@@ -4853,12 +4822,6 @@ requestAnimationFrame(animLoop);
   } else if(slot){
     slot.innerHTML = '<a class="btn-glass glass-btn-base glint-target" href="https://alexgremory255.github.io/esp32customclock/?flash=1#flash" target="_blank" rel="noopener">Abrir instalador</a>';
   }
-  if(location.hash === '#flash'){
-    switchMainTab('settings', true);
-    setTimeout(function(){
-      var row = $('usb_flash_row');
-      if(row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 120);
 
   window.openUsbFlashDialog = function(){
     if(!canUseWebSerial){
