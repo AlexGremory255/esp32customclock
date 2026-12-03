@@ -1,6 +1,6 @@
 {
   "name": "ESP32 HUB75 Clock Studio",
-  "version": "1.0.31",
+  "version": "1.0.32",
   "new_install_prompt_erase": true,
   "builds": [
     {
