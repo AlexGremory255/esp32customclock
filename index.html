@@ -397,7 +397,7 @@ body {
   background:
     radial-gradient(closest-side,
       color-mix(in oklab, var(--ambient-b) 66%, transparent) 0%,
-      rgba(168, 85, 247, 0.34) 44%,
+      color-mix(in oklab, var(--ambient-b) 34%, transparent) 44%,
       color-mix(in oklab, var(--ambient-b) 10%, transparent) 66%,
       transparent 78%);
   filter: blur(40px);
@@ -410,9 +410,9 @@ body {
   height: 46%;
   background:
     radial-gradient(closest-side,
-      rgba(56, 189, 248, 0.54) 0%,
-      rgba(99, 102, 241, 0.3) 44%,
-      rgba(99, 102, 241, 0.1) 66%,
+      color-mix(in oklab, var(--ambient-a) 54%, transparent) 0%,
+      color-mix(in oklab, var(--ambient-b) 30%, transparent) 44%,
+      color-mix(in oklab, var(--ambient-b) 10%, transparent) 66%,
       transparent 78%);
   filter: blur(42px);
 }
@@ -2073,7 +2073,11 @@ dialog {
             <div class="form-grid">
               <div class="field">
                 <label for="city_in">Ciudad</label>
-                <input type="text" class="glass-input" id="city_in" placeholder="Morelia, Michoacán, MX">
+                <input type="text" class="glass-input" id="city_in" placeholder="Ciudad, País (ej. Guadalajara, MX)">
+              </div>
+              <div class="field">
+                <label for="owm_in">API Key OpenWeatherMap</label>
+                <input type="password" class="glass-input" id="owm_in" placeholder="Opcional (tu API key)" autocomplete="off">
               </div>
               <div class="field">
                 <label for="tz_sel">Zona horaria</label>
@@ -2085,7 +2089,7 @@ dialog {
                   <option value="-32400">UTC-9 · Alaska</option>
                   <option value="-28800">UTC-8 · Tijuana / LA</option>
                   <option value="-25200">UTC-7 · Chihuahua / Mazatlán</option>
-                  <option value="-21600" selected>UTC-6 · CDMX / Morelia / GDL</option>
+                  <option value="-21600" selected>UTC-6 · CDMX / Centro MX / GDL</option>
                   <option value="-18000">UTC-5 · Cancún / Bogotá / NY</option>
                   <option value="-16200">UTC-4:30 · Caracas</option>
                   <option value="-14400">UTC-4 · Santiago / La Paz</option>
@@ -2128,7 +2132,7 @@ dialog {
               <div class="sys-row">
                 <div>
                   <div class="sys-title">Firmware</div>
-                  <div class="sys-meta num" id="sys_fw_meta">v1.0.30</div>
+                  <div class="sys-meta num" id="sys_fw_meta">v1.0.31</div>
                 </div>
                 <button type="button" class="btn-glass glass-btn-base glint-target" onclick="requestClockOta()">Actualizar</button>
               </div>
@@ -2174,7 +2178,7 @@ dialog {
 
     <form class="dialog-row" onsubmit="event.preventDefault(); connectManualIpFromDialog();">
       <label class="sr-only" for="manual_ip_in">Dirección IP del reloj</label>
-      <input type="text" class="glass-input num" id="manual_ip_in" inputmode="decimal" placeholder="192.168.68.116" autofocus>
+      <input type="text" class="glass-input num" id="manual_ip_in" inputmode="decimal" placeholder="192.168.1.100" autofocus>
       <button type="submit" class="btn-solid">Conectar</button>
     </form>
 
@@ -2205,11 +2209,11 @@ dialog {
       <div class="adv-scan-body">
         <form class="dialog-row" onsubmit="event.preventDefault(); startCustomRangeScan();">
           <label class="sr-only" for="scan_custom_range">Rango de IPs</label>
-          <input type="text" class="glass-input num" id="scan_custom_range" placeholder="192.168.68.1-254">
+          <input type="text" class="glass-input num" id="scan_custom_range" placeholder="192.168.1.1-254">
           <button type="submit" class="btn-glass glass-btn-base glint-target">Escanear</button>
         </form>
         <div class="cidr-chips">
-          <button type="button" class="cidr-chip num" onclick="setRangePreset('192.168.68.1-192.168.68.254')">192.168.68.x</button>
+          <button type="button" class="cidr-chip num" onclick="setRangePreset('192.168.1.1-192.168.1.254')">192.168.1.x</button>
           <button type="button" class="cidr-chip num" onclick="setRangePreset('192.168.0.1-192.168.255.254')">192.168.x.x</button>
           <button type="button" class="cidr-chip num" onclick="setRangePreset('10.0.0.1-10.255.255.254')">10.x.x.x</button>
           <button type="button" class="cidr-chip num" onclick="setRangePreset('172.16.0.1-172.31.255.254')">172.16.x.x</button>
@@ -2263,8 +2267,16 @@ dialog {
 
 <script>
 function $(id){ return document.getElementById(id); }
+function escapeHtml(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
-var DEFAULT_CITY = 'Morelia, Michoacán, MX';
+var DEFAULT_CITY = '';
 var TAB_KEYS = ['layouts', 'anims', 'colors', 'boot', 'settings'];
 var SNAPSHOT_KEYS = ['layout', 'animMode', 'grad', 'clockBg', 'fullScreen', 'frostClk', 'bootMode', 'brightness', 'tz', 'city'];
 
@@ -2297,7 +2309,7 @@ var state = {
   simMode: 'live',
   bootSimStart: 0,
   connectedIp: initialIp,
-  fwVer: '1.0.30',
+  fwVer: '1.0.31',
   latestCloudVer: '',
   activeTab: 'layouts'
 };
@@ -2940,6 +2952,7 @@ async function closeTopLayer(dialog){
 }
 
 (function initDialogs(){
+  var dialogs = [$('device_dialog'), $('confirm_dialog')];
   var dialogs = [$('device_dialog'), $('confirm_dialog'), $('flash_dialog')];
   dialogs.forEach(function(dlg){
     if(!dlg) return;
@@ -4196,6 +4209,10 @@ function applyClockConfigData(ip, d, silent){
       $('city_in').value = cClean;
       state.city = cClean;
     }
+    if($('owm_in')){
+      $('owm_in').value = '';
+      $('owm_in').placeholder = d.owm_set ? 'Guardada en el reloj (escribe para cambiar)' : 'Opcional (tu API key de OpenWeatherMap)';
+    }
     if(d.grad !== undefined) state.grad = Number(d.grad);
     if(d.clock_bg !== undefined) state.clockBg = Number(d.clock_bg);
     if(d.full_screen !== undefined) state.fullScreen = Number(d.full_screen);
@@ -4324,7 +4341,8 @@ function pushConfigToClock(){
   var btn = $('btn_apply');
   btn.disabled = true;
 
-  var cityVal = $('city_in').value.trim() || DEFAULT_CITY;
+  var cityVal = $('city_in').value.trim();
+  var owmVal = $('owm_in') ? $('owm_in').value.trim() : '';
   state.city = cityVal;
   state.tz = $('tz_sel').value;
 
@@ -4350,6 +4368,10 @@ function pushConfigToClock(){
              '&layout=' + params.layout +
              '&anim_mode=' + params.anim_mode +
              '&boot_mode=' + params.boot_mode;
+  if(owmVal){
+    params.owm = owmVal;
+    body += '&owm=' + encodeURIComponent(owmVal);
+  }
 
   fetch(base + '/config', {
     method: 'POST',
@@ -4472,20 +4494,22 @@ function renderFoundClockCard(ip, data, skipAutoConnect){
   var cid = 'clock_card_' + realIp.replace(/[^a-zA-Z0-9]/g, '_');
   var existingCard = $(cid);
   var isCur = (normalizeIp(state.connectedIp) === realIp);
-  var cityLabel = (((data && data.city) || '').split('|')[0]) || DEFAULT_CITY;
-  var verLabel = 'v' + ((data && data.fw_ver) || state.fwVer);
+  var rawCity = (((data && data.city) || '').split('|')[0]) || 'Sin ciudad';
+  var safeIp = escapeHtml(realIp);
+  var safeCity = escapeHtml(rawCity);
+  var safeVer = escapeHtml('v' + ((data && data.fw_ver) || state.fwVer));
 
   var localLink = IS_LOCAL_HOST ? '' :
-    '<a href="http://' + realIp + '/" target="_blank" rel="noopener" class="btn-glass glass-btn-base glint-target" aria-label="Abrir interfaz local en ' + realIp + '">Local</a>';
+    '<a href="http://' + safeIp + '/" target="_blank" rel="noopener" class="btn-glass glass-btn-base glint-target" aria-label="Abrir interfaz local en ' + safeIp + '">Local</a>';
 
   var html =
-    '<button type="button" class="clock-pick" onclick="pickClockFromDialog(\'' + realIp + '\')">' +
-      '<span class="clock-ip num">' + realIp + '</span>' +
-      '<span class="clock-sub">' + verLabel + ' · ' + cityLabel + '</span>' +
+    '<button type="button" class="clock-pick" onclick="pickClockFromDialog(\'' + safeIp + '\')">' +
+      '<span class="clock-ip num">' + safeIp + '</span>' +
+      '<span class="clock-sub">' + safeVer + ' · ' + safeCity + '</span>' +
     '</button>' +
     '<div style="display:flex;gap:0.35rem;align-items:center">' +
       localLink +
-      '<button type="button" class="btn-glass glass-btn-base glint-target" onclick="pickClockFromDialog(\'' + realIp + '\')">' + (isCur ? 'Activo' : 'Usar') + '</button>' +
+      '<button type="button" class="btn-glass glass-btn-base glint-target" onclick="pickClockFromDialog(\'' + safeIp + '\')">' + (isCur ? 'Activo' : 'Usar') + '</button>' +
     '</div>';
 
   if(existingCard){
@@ -4513,7 +4537,6 @@ function pickClockFromDialog(ip){
 }
 
 async function fetchCloudRadarClocks(){
-  var foundCount = 0;
   var verUrl = IS_LOCAL_HOST
     ? 'https://raw.githubusercontent.com/AlexGremory255/esp32customclock/main/version.json?t=' + Date.now()
     : './version.json?t=' + Date.now();
@@ -4528,51 +4551,9 @@ async function fetchCloudRadarClocks(){
         state.latestCloudVer = String(vd.version);
         updateFwMetaText();
       }
-      if(!IS_LOCAL_HOST && vd && Array.isArray(vd.clocks)){
-        vd.clocks.forEach(function(clk){
-          if(clk && clk.ip){
-            renderFoundClockCard(clk.ip, clk, false);
-            foundCount++;
-          }
-        });
-      }
     }
   } catch(e){}
-
-  if(IS_LOCAL_HOST) return foundCount;
-
-  var topics = ['esp32clock_alexgremory255_radar_v2', 'esp32clock_alexgremory255_radar'];
-  for(var ti = 0; ti < topics.length; ti++){
-    try {
-      var ctrl = new AbortController();
-      var tid = setTimeout(function(){ ctrl.abort(); }, 1800);
-      var nr = await fetch('https://ntfy.sh/' + topics[ti] + '/json?poll=1&since=72h', { signal: ctrl.signal });
-      clearTimeout(tid);
-      if(nr && nr.ok){
-        var txt = await nr.text();
-        var lines = txt.split('\n');
-        var latestByIp = {};
-        for(var li = 0; li < lines.length; li++){
-          var line = lines[li].trim();
-          if(!line) continue;
-          try {
-            var ev = JSON.parse(line);
-            if(ev && ev.event === 'message' && ev.message){
-              var payload = JSON.parse(ev.message);
-              if(payload && payload.ip && payload.ip !== '0.0.0.0'){
-                latestByIp[payload.ip] = payload;
-              }
-            }
-          } catch(pe){}
-        }
-        Object.keys(latestByIp).forEach(function(k){
-          renderFoundClockCard(k, latestByIp[k], false);
-          foundCount++;
-        });
-      }
-    } catch(e){}
-  }
-  return foundCount;
+  return 0;
 }
 
 async function probeClockHost(hostOrIp, timeoutMs){
@@ -4835,6 +4816,7 @@ requestAnimationFrame(animLoop);
 
 (function initUsbFlasher(){
   var slot = $('usb_flash_slot');
+  if(!slot) return;
   var dlgSlot = $('flash_dialog_slot');
   var canUseWebSerial = (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
   var manifestUrl = (location.hostname.indexOf('github.io') >= 0)
@@ -4842,6 +4824,16 @@ requestAnimationFrame(animLoop);
     : 'manifest.json';
 
   if(canUseWebSerial){
+    var sc = document.createElement('script');
+    sc.type = 'module';
+    sc.src = 'https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module';
+    document.head.appendChild(sc);
+    slot.innerHTML = '<esp-web-install-button manifest="manifest.json">' +
+      '<button slot="activate" type="button" class="btn-glass glass-btn-base glint-target">Flashear USB</button>' +
+      '<span slot="unsupported" class="sys-meta">Requiere Chrome o Edge</span>' +
+    '</esp-web-install-button>';
+  } else {
+    slot.innerHTML = '<a class="btn-glass glass-btn-base glint-target" href="https://alexgremory255.github.io/esp32customclock/#flash" target="_blank" rel="noopener">Abrir instalador</a>';
     if(!document.querySelector('script[data-ewt-flasher]')){
       var sc = document.createElement('script');
       sc.type = 'module';
@@ -4861,6 +4853,12 @@ requestAnimationFrame(animLoop);
   } else if(slot){
     slot.innerHTML = '<a class="btn-glass glass-btn-base glint-target" href="https://alexgremory255.github.io/esp32customclock/?flash=1#flash" target="_blank" rel="noopener">Abrir instalador</a>';
   }
+  if(location.hash === '#flash'){
+    switchMainTab('settings', true);
+    setTimeout(function(){
+      var row = $('usb_flash_row');
+      if(row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
 
   window.openUsbFlashDialog = function(){
     if(!canUseWebSerial){
