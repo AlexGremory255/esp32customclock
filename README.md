@@ -2,12 +2,13 @@
 
 # ESP32 HUB75 Clock Studio
 
-Reloj inteligente y estación de clima para paneles LED RGB **64×64** con **ESP32**. Animaciones fluidas a **120 FPS**, diseños personalizables, estudio web integrado e instalador USB directo desde el navegador.
+Reloj inteligente y estación de clima para paneles LED RGB **64×64** con **ESP32**. Animaciones fluidas hasta **120 FPS**, 20 diseños personalizables, estudio web integrado e instalador USB directo desde el navegador.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-v1.0.30-0ea5e9?style=flat-square)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-v1.0.31-0ea5e9?style=flat-square)
 ![Plataforma](https://img.shields.io/badge/plataforma-ESP32-334155?style=flat-square)
 ![Panel](https://img.shields.io/badge/panel-64x64_HUB75-1e293b?style=flat-square)
-![Fluidez](https://img.shields.io/badge/fluidez-120_FPS-0284c7?style=flat-square)
+![Fluidez](https://img.shields.io/badge/fluidez-hasta_120_FPS-0284c7?style=flat-square)
+![Licencia](https://img.shields.io/badge/licencia-MIT-475569?style=flat-square)
 [![Estudio Web](https://img.shields.io/badge/Estudio_Web-Simulador_en_vivo-2563eb?style=flat-square)](https://alexgremory255.github.io/esp32customclock/)
 [![Instalador USB](https://img.shields.io/badge/Instalar-Flashear_por_USB-059669?style=flat-square)](https://alexgremory255.github.io/esp32customclock/?flash=1#flash)
 
@@ -30,11 +31,11 @@ Reloj inteligente y estación de clima para paneles LED RGB **64×64** con **ESP
 
 ## Características
 
-- **Animaciones a 120 FPS:** Transiciones fluidas, degradados suaves sin saltos visuales y segundero con barrido continuo.
+- **Animaciones fluidas (hasta 120 FPS):** Transiciones suaves, degradados sin saltos visuales y segundero con barrido continuo sub-píxel.
 - **20 diseños de reloj:** 10 carátulas horizontales, 10 verticales y soporte para modo a pantalla completa.
 - **Personalización total:** 21 fondos animados, 41 paletas de color (sólidas, duales, triples e iridiscentes), tarjetas translúcidas y texto estilo cristal.
-- **Clima y hora automáticos:** Temperatura actual, íconos, pronóstico próximo de OpenWeatherMap y sincronización automática de hora por internet.
-- **Estudio web y actualizaciones OTA:** Configura todo desde tu celular o PC sin recargar código por cable y actualiza el reloj por Wi-Fi con un clic.
+- **Clima y hora automáticos:** Temperatura actual, íconos, pronóstico próximo mediante OpenWeatherMap y sincronización automática de hora por NTP.
+- **Estudio web y actualizaciones OTA verificadas:** Configura todo desde tu celular o PC y actualiza el firmware por Wi-Fi con verificación SHA-256.
 - **Instalador USB en navegador:** Carga el firmware desde cero en cualquier ESP32 nuevo sin instalar programas ni controladores adicionales.
 
 ---
@@ -56,7 +57,7 @@ Compatible con el mismo estándar de hardware que **Clockwise / ClockWise Plus**
 
 ## Conexiones (Pinout HUB75)
 
-Usa el mapa de pines estándar de **Clockwise / WiseShield-32** definido en `src/config.h`:
+Usa el mapa de pines estándar de **Clockwise / WiseShield-32**:
 
 | Pin HUB75 | GPIO ESP32 | Función | Pin HUB75 | GPIO ESP32 | Función |
 | :--- | :---: | :--- | :--- | :---: | :--- |
@@ -73,30 +74,23 @@ Usa el mapa de pines estándar de **Clockwise / WiseShield-32** definido en `src
 
 ## Instalación rápida (ESP32 nuevo por USB)
 
-Para cargar el firmware completo en un ESP32 sin configurar directamente desde el navegador:
+Para cargar el firmware completo en un ESP32 directamente desde el navegador:
 
 1. Conecta tu ESP32 por USB y abre **[alexgremory255.github.io/esp32customclock/?flash=1#flash](https://alexgremory255.github.io/esp32customclock/?flash=1#flash)** en **Google Chrome** o **Microsoft Edge**.
 2. Presiona **Flashear USB**, elige el puerto de tu placa y espera a que termine el proceso *(si tu placa no entra sola en modo descarga, mantén presionado el botón `BOOT` mientras inicia)*.
-3. Al encender por primera vez, el reloj abrirá la red Wi-Fi **`ESP32-Clock`**. Conéctate desde tu teléfono para guardar tu Wi-Fi, ciudad y zona horaria.
+3. Al encender por primera vez, el reloj abrirá la red Wi-Fi **`ESP32-Clock`**. Conéctate desde tu teléfono para guardar tu Wi-Fi.
 4. Cuando se conecte a tu red, abre la IP mostrada en pantalla (o `http://esp32clock.local`) o entra al **Estudio Web** para elegir tu diseño, fondo, colores y brillo.
+5. Para activar el clima, ve a **Ajustes → Clima y hora** en el Estudio Web, ingresa tu ciudad y tu propia API key gratuita de [OpenWeatherMap](https://openweathermap.org/api).
 
 > **Atajos del botón físico `BOOT` (`GPIO 0`):** mantenerlo presionado 3 segundos al encender borra los ajustes guardados; presionarlo brevemente con el reloj encendido muestra en pantalla su IP local y el tiempo activo.
 
 ---
 
-## Compilación local (PlatformIO)
+## Estructura del repositorio
 
-Dependencias configuradas en `platformio.ini`:
-- `mrfaptastic/ESP32 HUB75 LED MATRIX PANEL DMA Display @ 3.0.15`
-- `adafruit/Adafruit GFX Library @ 1.11.11`
-- `bblanchon/ArduinoJson @ 6.21.3`
+Este repositorio aloja la distribución oficial del firmware y el Estudio Web en GitHub Pages:
 
-```bash
-# Compilar y subir por USB
-pio run -e usb -t upload
-
-# Abrir monitor serie
-pio device monitor -b 115200
-```
-
-La interfaz web ([`index.html`](index.html)) se empaqueta automáticamente antes de cada compilación mediante `publicar_ota.py`.
+- `index.html`: Estudio Web interactivo y simulador en tiempo real.
+- `manifest.json` y `flash/`: Manifiesto e imágenes base para el instalador USB con ESP Web Tools.
+- `firmware.bin` y `version.json`: Binario y manifiesto SHA-256 para actualizaciones OTA.
+- `LICENSE`: Licencia MIT.
