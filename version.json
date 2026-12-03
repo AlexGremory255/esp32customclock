@@ -1,56 +1,14 @@
 {
-  "version": "1.0.30",
-  "build_time": "22/11/2026 18:41",
-  "notes": "22/11/2026 18:41",
+  "version": "1.0.31",
+  "build_time": "02/12/2026 21:07",
+  "notes": "Endurecimiento de seguridad, verificacion SHA-256 en OTA, correccion de race conditions dual-core y limpieza general",
+  "sha256": "21bb0f4dc1394a3b9e96a6b3dad35e24d4e7242987eb95787ebae21c16f47e5b",
+  "size": 1196384,
   "changelog": [
-    "Auditoria y rediseno total con 20 Layouts profesionales de Reloj + Clima + Segundero (10 Horizontales y 10 Verticales, cero traslapes).",
-    "Nuevos Layouts inspirados en la UX de Google Gemini AI (Gemini AI Studio H y Gemini AI Vertical V) con estrella de 4 puntas y chips de pronostico.",
-    "Nuevo efecto de fondo \"Gemini AI Aurora (Ondas Oscuras)\" (Modo 20) y nueva paleta oficial \"Gemini AI Oficial\" (Modo 40).",
-    "10 nuevas animaciones de inicio elegibles (Modos 0 a 9) que respetan tus colores activos y aterrizan con transicion 100% seamless al fondo elegido.",
-    "Rediseno completo del Estudio Web en GitHub Pages (arquitectura limpia por pestanas estilo Gemini Studio y simulador 64x64 pixel-accurate con fuente 3x5).",
-    "Nuevo Buscador Automatico de Relojes en Red Local (Escaneo de IPs LAN) integrado en la pagina de GitHub Pages para conectar con un clic.",
-    "Nuevas visualizaciones de clima: curvas de tendencia Sparkline, barras termicas horizontales/verticales, dial analogico de segundos y ecualizador HUD.",
-    "Motor matematico en punto fijo (LUT) a 60 FPS reales y guardia post-flip DMA Zero-Flicker."
+    "Endurecimiento de seguridad: eliminacion de API key en el firmware publico y configuracion de clave OWM por reloj desde el Estudio Web.",
+    "Verificacion de integridad SHA-256 en actualizaciones Cloud OTA y proteccion contra XSS, CSRF por GET y CORS abierto.",
+    "Correccion de condiciones de carrera dual-core (Core 0/Core 1), escape JSON completo, soporte de ciudades largas y mejoras de estabilidad.",
+    "Limpieza de codigo muerto, actualizacion de documentacion (README.md + licencia MIT) y mejoras de accesibilidad en el portal Wi-Fi."
   ],
-  "url": "https://raw.githubusercontent.com/AlexGremory255/esp32customclock/main/firmware.bin",
-  "clocks": [
-    {
-      "brightness": 255,
-      "tz": -21600,
-      "grad": 39,
-      "clock_bg": 18,
-      "full_screen": 0,
-      "frost_clk": 1,
-      "layout": 12,
-      "anim_mode": 6,
-      "boot_mode": 3,
-      "city": "Morelia, Michoacán, MX",
-      "owm": "935513c1fa37302feeafa46980de3ddd",
-      "fw_ver": "1.0.19",
-      "ip": "192.168.68.113"
-    },
-    {
-      "brightness": 149,
-      "tz": -21600,
-      "grad": 39,
-      "clock_bg": 15,
-      "full_screen": 0,
-      "frost_clk": 1,
-      "layout": 11,
-      "anim_mode": 2,
-      "boot_mode": 3,
-      "city": "Morelia, Michoacán, MX",
-      "owm": "935513c1fa37302feeafa46980de3ddd",
-      "fw_ver": "1.0.30",
-      "ip": "192.168.68.123",
-      "heap": 74744,
-      "maxblk": 45044,
-      "rssi": -37,
-      "fps": 108,
-      "render_us": 9093,
-      "compose_us": 7857,
-      "present_us": 1235,
-      "wx_ok": 1
-    }
-  ]
+  "url": "https://raw.githubusercontent.com/AlexGremory255/esp32customclock/main/firmware.bin"
 }
