@@ -4,7 +4,7 @@
 
 Reloj inteligente y estación de clima para paneles LED RGB **64×64** con **ESP32**. Animaciones fluidas hasta **120 FPS**, 20 diseños personalizables, estudio web integrado e instalador USB directo desde el navegador.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-v1.0.31-0ea5e9?style=flat-square)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-v1.0.32-0ea5e9?style=flat-square)
 ![Plataforma](https://img.shields.io/badge/plataforma-ESP32-334155?style=flat-square)
 ![Panel](https://img.shields.io/badge/panel-64x64_HUB75-1e293b?style=flat-square)
 ![Fluidez](https://img.shields.io/badge/fluidez-hasta_120_FPS-0284c7?style=flat-square)
